@@ -1,0 +1,48 @@
+# La Sovrana Orders - build the iPhone app in the cloud (no Mac needed).
+# Codemagic (codemagic.io) reads this file from your Git repository. See store/IOS.md.
+workflows:
+  ios-testflight:
+    name: La Sovrana Orders - iOS to TestFlight
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: Sysware App Store Connect   # the name you give the API key in Codemagic
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: uk.co.flowares.order
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Use signing profiles
+        script: xcode-project use-profiles
+      - name: Build the iPhone app (.ipa)
+        script: |
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android-playstore:
+    name: La Sovrana Orders - Android app bundle
+    max_build_duration: 60
+    instance_type: linux_x2
+    environment:
+      flutter: stable
+      android_signing:
+        - floware_upload          # upload C:\keys\floware-upload.jks in Codemagic under this name
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Build the Android app bundle (.aab)
+        script: flutter build appbundle --release --build-number=$BUILD_NUMBER
+    artifacts:
+      - build/app/outputs/bundle/release/*.aab
