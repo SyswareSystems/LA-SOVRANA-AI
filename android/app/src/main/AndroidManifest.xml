@@ -7,7 +7,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
-        android:label="La Sovrana Orders"
+        android:label="La Sovrana AI"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
